@@ -64,7 +64,7 @@ fun HoldingScreen(vm: AppViewModel, ticker: Ticker, onBack: () -> Unit) {
     val watch by vm.watchlist.collectAsState()
     val muted by vm.changeMuted.collectAsState()
     val reminders by vm.exReminders.collectAsState()
-    val h = remember(quotes, positions, divs, acct) { vm.holdings(positions, divs, acct).firstOrNull { it.ticker.id == ticker.id } }
+    val h = remember(quotes, positions, divs, acct, info) { vm.holdings(positions, divs, acct, info).firstOrNull { it.ticker.id == ticker.id } }
     val row = remember(h, info) { h?.let { vm.incomeRows(listOf(it), info).first() } }
     val i = info[ticker.id]
     val q = quotes[vm.provider.symbolFor(ticker)]
@@ -131,7 +131,7 @@ fun HoldingScreen(vm: AppViewModel, ticker: Ticker, onBack: () -> Unit) {
         // Paying you or paying you back?
         if (h != null) {
             val loss = h.priceGainCad
-            val recv = h.dividendsCad
+            val recv = h.currentDividendsCad
             val total = loss + recv
             Card(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
                 T(if (loss < 0) "Is it paying you, or paying you back?" else "Price gain plus income", 15.sp, weight = FontWeight.ExtraBold)
@@ -140,7 +140,7 @@ fun HoldingScreen(vm: AppViewModel, ticker: Ticker, onBack: () -> Unit) {
                     T(money(loss, true), 13.sp, if (loss < 0) C.warn else C.mint, FontWeight.ExtraBold, num = true)
                 }
                 Row(Modifier.fillMaxWidth()) {
-                    T("Distributions received", 13.sp, C.muted, modifier = Modifier.weight(1f))
+                    T("Distributions on shares you hold", 13.sp, C.muted, modifier = Modifier.weight(1f))
                     T(money(recv, true), 13.sp, C.mint, FontWeight.ExtraBold, num = true)
                 }
                 if (loss < 0) ProgressBar((recv / -loss).toFloat(), track = C.warnBg, height = 10.dp)
@@ -156,6 +156,7 @@ fun HoldingScreen(vm: AppViewModel, ticker: Ticker, onBack: () -> Unit) {
                     else "Distributions have made up ${share.toInt()}% of the price drop."
                     T(text, 12.sp, C.textSoft)
                 }
+                if (h.soldDividendsCad > 0.5) T("Not counted: ${money(h.soldDividendsCad)} paid on shares you've since sold. Those belong with the gain or loss you made when you sold them.", 11.sp, C.muted)
                 if (h.currency == "USD") T("U.S. dollar amounts are converted at today's rate.", 11.sp, C.muted)
             }
         }

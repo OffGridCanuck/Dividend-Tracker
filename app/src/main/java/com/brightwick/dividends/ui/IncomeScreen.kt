@@ -79,7 +79,7 @@ fun IncomeScreen(vm: AppViewModel, onOpen: (Ticker) -> Unit, onCalendar: () -> U
     var future by rememberSaveable { mutableStateOf(false) }
     var editGoal by remember { mutableStateOf(false) }
 
-    val holdings = remember(quotes, positions, divs, acct) { vm.holdings(positions, divs, acct) }
+    val holdings = remember(quotes, positions, divs, acct, info) { vm.holdings(positions, divs, acct, info) }
     val rows = remember(holdings, info) { vm.incomeRows(holdings, info) }
     val past = remember(divs, acct, quotes) { vm.receivedByMonth(acct) }
     val next = remember(holdings, info, divs, acct) { vm.expectedByMonth(holdings, info, acct) }

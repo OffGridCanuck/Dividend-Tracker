@@ -55,7 +55,7 @@ fun CalendarScreen(vm: AppViewModel, onOpen: (Ticker) -> Unit) {
     var selected by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
 
     val month = YearMonth.now().plusMonths(offset.toLong())
-    val holdings = remember(quotes, positions, divs, acct) { vm.holdings(positions, divs, acct) }
+    val holdings = remember(quotes, positions, divs, acct, info) { vm.holdings(positions, divs, acct, info) }
     val events = remember(holdings, info, divs, month, acct) {
         vm.calendarEvents(holdings, info, month.atDay(1), month.atEndOfMonth(), acct)
     }

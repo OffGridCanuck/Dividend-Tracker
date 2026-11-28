@@ -43,7 +43,7 @@ fun ForecastScreen(vm: AppViewModel) {
     val info by vm.divInfo.collectAsState()
     val acct by vm.selectedAccount.collectAsState()
     val goal by vm.monthlyGoal.collectAsState()
-    val holdings = remember(quotes, positions, divs, acct) { vm.holdings(positions, divs, acct) }
+    val holdings = remember(quotes, positions, divs, acct, info) { vm.holdings(positions, divs, acct, info) }
     val rows = remember(holdings, info) { vm.incomeRows(holdings, info) }
     val value0 = holdings.sumOf { it.valueCad }
     val income0 = rows.sumOf { it.annualCad }

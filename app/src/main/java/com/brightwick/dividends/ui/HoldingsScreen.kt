@@ -46,7 +46,7 @@ fun HoldingsScreen(vm: AppViewModel, onOpen: (Ticker) -> Unit) {
     val acct by vm.selectedAccount.collectAsState()
     var sort by rememberSaveable { mutableStateOf("income") }
 
-    val holdings = remember(quotes, positions, divs, acct) { vm.holdings(positions, divs, acct) }
+    val holdings = remember(quotes, positions, divs, acct, info) { vm.holdings(positions, divs, acct, info) }
     val rows = remember(holdings, info) { vm.incomeRows(holdings, info) }
     val sorted = when (sort) {
         "yield" -> rows.sortedByDescending { it.yieldPct ?: -1.0 }
@@ -113,7 +113,7 @@ private fun IncomeHoldingRow(r: IncomeRow, onClick: () -> Unit) {
         Row(Modifier.fillMaxWidth()) {
             MiniStat("Yield", r.yieldPct?.let { String.format(Locale.CANADA, "%.1f%%", it) } ?: "—", C.text, Modifier.weight(1f))
             MiniStat("On cost", r.yocPct?.let { String.format(Locale.CANADA, "%.1f%%", it) } ?: "—", C.text, Modifier.weight(1f))
-            MiniStat("Received", money(h.dividendsCad).removeSuffix(".00"), C.mint, Modifier.weight(1f))
+            MiniStat("Received", money(h.currentDividendsCad).removeSuffix(".00"), C.mint, Modifier.weight(1f))
             MiniStat("Total return", pct(if (h.costCad > 0) tr / h.costCad * 100 else null), if (tr >= 0) C.mint else C.warn, Modifier.weight(1f))
         }
     }
