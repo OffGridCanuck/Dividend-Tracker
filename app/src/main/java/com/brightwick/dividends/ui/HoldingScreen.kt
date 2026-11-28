@@ -49,6 +49,7 @@ import com.brightwick.dividends.data.Pt
 import com.brightwick.dividends.data.Range
 import com.brightwick.dividends.data.Ticker
 import com.brightwick.dividends.data.healthOf
+import com.brightwick.dividends.data.expectedFor
 import com.brightwick.dividends.data.incomeRows
 import java.util.Locale
 import kotlin.math.ceil
@@ -94,6 +95,25 @@ fun HoldingScreen(vm: AppViewModel, ticker: Ticker, onBack: () -> Unit) {
                 T("${q?.change?.let { money(it, true) } ?: "—"} (${pct(q?.changePct)}) today", 13.sp, C.gain(q?.changePct), FontWeight.Bold, num = true)
             }
             if (h != null) { val (bg, fg) = C.health(healthOf(h)); Badge(healthOf(h).label, bg, fg) }
+        }
+        if (row != null && row.paysIncome) {
+            val nextAmt = vm.expectedFor(row.h, i, java.time.LocalDate.now(), java.time.LocalDate.now().plusMonths(13))
+                .firstOrNull { it.kind == com.brightwick.dividends.data.CalEvent.Kind.PAY }
+            Row(
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp).fillMaxWidth()
+                    .background(C.heroBg, RoundedCornerShape(12.dp)).border(1.dp, C.heroBorder, RoundedCornerShape(12.dp))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    T("Next ${freqLabel(i?.perYear).lowercase()} payment", 12.sp, C.heroLabel)
+                    T(nextAmt?.let { shortDate(it.date) + " (est.)" } ?: "—", 15.sp, weight = FontWeight.ExtraBold)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    T(nextAmt?.let { money(it.amountCad) } ?: money(row.annualCad / 12), 18.sp, C.mint, FontWeight.ExtraBold, num = true)
+                    T("${money(row.annualCad / 12)} /mo average", 11.sp, C.heroLabel, num = true)
+                }
+            }
         }
 
         // Income stats grid

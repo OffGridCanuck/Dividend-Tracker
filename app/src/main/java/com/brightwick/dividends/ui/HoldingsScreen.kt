@@ -95,20 +95,12 @@ private fun IncomeHoldingRow(r: IncomeRow, onClick: () -> Unit) {
     val h = r.h
     val tr = h.totalGainCad(true)
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    T(h.ticker.display, 16.sp, weight = FontWeight.ExtraBold)
-                    val (bg, fg) = C.health(r.health)
-                    Badge(r.health.label, bg, fg)
-                }
-                T(h.name, 12.sp, C.muted, maxLines = 1)
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                T(if (r.paysIncome) money(r.annualCad).removeSuffix(".00") + " /yr" else "No payout", 16.sp, if (r.paysIncome) C.mint else C.muted, FontWeight.ExtraBold, num = true)
-                T(if (r.paysIncome) "${money(r.annualCad / 12)} /mo · next ${r.nextPay?.let { shortDate(it) } ?: "—"}" else freqLabel(r.info?.perYear),
-                    12.sp, C.muted, num = true)
-            }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            T(h.ticker.display, 16.sp, weight = FontWeight.ExtraBold)
+            val (bg, fg) = C.health(r.health)
+            Badge(r.health.label, bg, fg)
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            T(if (r.paysIncome) money(r.annualCad).removeSuffix(".00") + " /yr" else "No payout", 16.sp, if (r.paysIncome) C.mint else C.muted, FontWeight.ExtraBold, num = true)
         }
         Row(Modifier.fillMaxWidth()) {
             MiniStat("Yield", r.yieldPct?.let { String.format(Locale.CANADA, "%.1f%%", it) } ?: "—", C.text, Modifier.weight(1f))

@@ -51,6 +51,7 @@ import com.brightwick.dividends.ui.IncomeScreen
 import com.brightwick.dividends.ui.MarketsScreen
 import com.brightwick.dividends.ui.MoreScreen
 import com.brightwick.dividends.ui.PortfolioScreen
+import com.brightwick.dividends.ui.RebalanceScreen
 import com.brightwick.dividends.ui.SettingsScreen
 import com.brightwick.dividends.ui.Sub
 import com.brightwick.dividends.ui.WatchlistScreen
@@ -109,6 +110,7 @@ class MainActivity : ComponentActivity() {
                                     Sub.MARKETS -> MarketsScreen(vm, open)
                                     Sub.WATCHLIST -> WatchlistScreen(vm, open)
                                     Sub.PERFORMANCE -> PortfolioScreen(vm, onOpen = { detail = it.ticker }, onSettings = { sub = Sub.SETTINGS })
+                                    Sub.REBALANCE -> RebalanceScreen(vm, open)
                                     Sub.SETTINGS -> SettingsScreen(vm)
                                 }
                             }

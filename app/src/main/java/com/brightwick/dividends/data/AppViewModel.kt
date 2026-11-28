@@ -77,6 +77,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val changeMuted = MutableStateFlow(store.changeMuted)
     val exReminders = MutableStateFlow(store.exReminders)
 
+    val targets = MutableStateFlow(store.targets)
+    fun setTarget(accountId: String, tickerId: String, pct: Double?) {
+        val acct = targets.value[accountId].orEmpty().toMutableMap()
+        if (pct == null) acct.remove(tickerId) else acct[tickerId] = pct
+        targets.value = targets.value + (accountId to acct)
+        store.targets = targets.value
+    }
+
     val selectedAccount = MutableStateFlow<String?>(null)
     val includeDividends = MutableStateFlow(store.includeDividends)
     val syncing = MutableStateFlow(false)

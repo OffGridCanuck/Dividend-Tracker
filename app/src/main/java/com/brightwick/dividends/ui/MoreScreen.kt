@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.Balance
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Settings
@@ -30,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brightwick.dividends.data.AppViewModel
 
-enum class Sub { MARKETS, WATCHLIST, PERFORMANCE, SETTINGS }
+enum class Sub { MARKETS, WATCHLIST, PERFORMANCE, REBALANCE, SETTINGS }
 
 @Composable
 fun MoreScreen(vm: AppViewModel, onOpen: (Sub) -> Unit) {
@@ -41,6 +42,7 @@ fun MoreScreen(vm: AppViewModel, onOpen: (Sub) -> Unit) {
         Item(Icons.Filled.Public, "Markets", "Indices, currencies, commodities and movers") { onOpen(Sub.MARKETS) }
         Item(Icons.Filled.StarOutline, "Watchlist", "Symbols you follow and price alerts") { onOpen(Sub.WATCHLIST) }
         Item(Icons.AutoMirrored.Filled.ShowChart, "Performance", "Value, daily moves and price charts") { onOpen(Sub.PERFORMANCE) }
+        Item(Icons.Filled.Balance, "Rebalancing", "Target weights per account and what to buy or sell") { onOpen(Sub.REBALANCE) }
         Item(Icons.Filled.Flag, "Income goal", if (goal > 0) money(goal).removeSuffix(".00") + " per month" else "Not set") { editGoal = true }
         Item(Icons.Filled.Settings, "Settings", "Wealthsimple keys, quote source, diagnostics") { onOpen(Sub.SETTINGS) }
     }

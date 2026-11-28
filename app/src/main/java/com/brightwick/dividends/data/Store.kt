@@ -95,6 +95,21 @@ class Store(context: Context) {
     fun remindedFor(id: String): String? = p.getString("rem_$id", null)
     fun setRemindedFor(id: String, date: String) = p.edit().putString("rem_$id", date).apply()
 
+    /** Target weights in percent: account id -> ticker id -> percent. Set per account only. */
+    var targets: Map<String, Map<String, Double>>
+        get() {
+            val o = runCatching { org.json.JSONObject(p.getString("targets", "{}")) }.getOrElse { org.json.JSONObject() }
+            return o.keys().asSequence().associateWith { a ->
+                val inner = o.optJSONObject(a) ?: org.json.JSONObject()
+                inner.keys().asSequence().associateWith { inner.optDouble(it, 0.0) }
+            }
+        }
+        set(v) {
+            val o = org.json.JSONObject()
+            v.forEach { (a, m) -> val i = org.json.JSONObject(); m.forEach { (k, x) -> i.put(k, x) }; o.put(a, i) }
+            p.edit().putString("targets", o.toString()).apply()
+        }
+
     val hasSnapKeys: Boolean get() = snapClientId.isNotBlank() && snapConsumerKey.isNotBlank()
 
     fun provider(): QuoteProvider =
