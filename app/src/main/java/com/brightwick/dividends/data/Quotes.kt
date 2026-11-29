@@ -78,7 +78,8 @@ class YahooProvider : QuoteProvider {
 
     /** Distribution history (about 3 years) for one symbol, e.g. "QDAY.NE". */
     suspend fun dividendInfo(symbol: String): DivInfo = withContext(Dispatchers.IO) {
-        DivInfo.fromYahoo(chart(symbol, "3y", "1mo", "&events=div"))
+        // Daily bars so two payments in the same month are never merged into one.
+        DivInfo.fromYahoo(chart(symbol, "2y", "1d", "&events=div"))
     }
 
     override suspend fun quotes(symbols: List<String>): Map<String, Quote> = withContext(Dispatchers.IO) {

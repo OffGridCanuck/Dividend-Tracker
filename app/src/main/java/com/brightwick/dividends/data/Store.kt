@@ -73,12 +73,12 @@ class Store(context: Context) {
     /** Distribution history per ticker id, cached so the app opens instantly. */
     var divInfo: Map<String, DivInfo>
         get() {
-            val o = runCatching { org.json.JSONObject(p.getString("divInfo", "{}")) }.getOrElse { org.json.JSONObject() }
+            val o = runCatching { org.json.JSONObject(p.getString("divInfo2", "{}")) }.getOrElse { org.json.JSONObject() }
             return o.keys().asSequence().mapNotNull { k -> o.optJSONObject(k)?.let { k to DivInfo.fromJson(it) } }.toMap()
         }
         set(v) {
             val o = org.json.JSONObject(); v.forEach { (k, i) -> o.put(k, i.toJson()) }
-            p.edit().putString("divInfo", o.toString()).apply()
+            p.edit().putString("divInfo2", o.toString()).apply()
         }
 
     /** Tickers whose distribution-change notices are switched off (on by default). */

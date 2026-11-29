@@ -30,6 +30,8 @@ import com.brightwick.dividends.data.incomeRows
 import java.util.Locale
 
 fun freqLabel(perYear: Int?): String = when (perYear) {
+    52 -> "Weekly"
+    24 -> "Semi-monthly"
     12 -> "Monthly"
     4 -> "Quarterly"
     2 -> "Semi-annual"
@@ -58,13 +60,13 @@ fun HoldingsScreen(vm: AppViewModel, onOpen: (Ticker) -> Unit) {
     val annual = rows.sumOf { it.annualCad }
     val value = holdings.sumOf { it.valueCad }
     val payers = rows.count { it.paysIncome }
-    val monthly = rows.count { it.paysIncome && it.info?.perYear == 12 }
+    val monthly = rows.count { it.paysIncome && (it.info?.perYear ?: 0) >= 12 }
 
     LazyColumn(Modifier.fillMaxWidth()) {
         item {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
                 T("Holdings", 24.sp, weight = FontWeight.ExtraBold)
-                T("$payers payers · $monthly monthly · avg yield ${if (value > 0) String.format(Locale.CANADA, "%.1f%%", annual / value * 100) else "—"}", 13.sp, C.muted, num = true)
+                T("$payers payers · $monthly monthly or more often · avg yield ${if (value > 0) String.format(Locale.CANADA, "%.1f%%", annual / value * 100) else "—"}", 13.sp, C.muted, num = true)
             }
         }
         item {

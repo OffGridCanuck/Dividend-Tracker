@@ -30,14 +30,16 @@ data class DivInfo(
     val last: DivEvent? get() = sorted.lastOrNull()
     val rate: Double get() = last?.amount ?: 0.0
 
-    /** Payments per year: 12, 4, 2 or 1, from the typical gap between recent ex-dates. */
+    /** Payments per year: 52, 24, 12, 4, 2 or 1, from the typical gap between recent ex-dates. */
     val perYear: Int
         get() {
-            val s = sorted.takeLast(7)
+            val s = sorted.takeLast(9)
             if (s.size < 2) return if (s.isEmpty()) 0 else 12
             val gaps = s.zipWithNext { a, b -> ChronoUnit.DAYS.between(a.exDate, b.exDate) }.sorted()
             val med = gaps[gaps.size / 2]
             return when {
+                med <= 10 -> 52
+                med <= 21 -> 24
                 med <= 45 -> 12
                 med <= 120 -> 4
                 med <= 240 -> 2
@@ -75,20 +77,44 @@ data class DivInfo(
             return if (yearAgo.amount == 0.0) null else (l.amount - yearAgo.amount) / yearAgo.amount * 100
         }
 
-    /** Estimated future ex-dates up to [until], stepping from the last known one. */
+    /**
+     * Estimated future ex-dates up to [until]. Monthly and longer schedules step from the last
+     * ex-date; semi-monthly repeats the last two dates month by month (e.g. the 8th and 22nd);
+     * weekly steps 7 days. Weekend dates move back to the Friday before (holidays aren't known).
+     */
     fun projectedExDates(until: LocalDate): List<LocalDate> {
-        val l = last ?: return emptyList()
-        if (perYear == 0 || !active) return emptyList()
-        val step = 12 / perYear
-        val out = mutableListOf<LocalDate>()
-        var k = 1
-        while (true) {
-            val d = l.exDate.plusMonths((step * k).toLong())
-            if (d > until) break
-            out += d
-            k++
+        val s = sorted
+        val l = s.lastOrNull() ?: return emptyList()
+        val n = perYear
+        if (n == 0 || !active) return emptyList()
+        val out = sortedSetOf<LocalDate>()
+        when (n) {
+            52 -> {
+                var d = l.exDate.plusWeeks(1)
+                while (d <= until) { out += d; d = d.plusWeeks(1) }
+            }
+            24 -> {
+                val pattern = s.takeLast(2).map { it.exDate }
+                var m = 1L
+                while (true) {
+                    val batch = pattern.map { it.plusMonths(m) }
+                    batch.filter { it > l.exDate && it <= until }.forEach { out += it }
+                    if (batch.minOrNull()!! > until) break
+                    m++
+                }
+            }
+            else -> {
+                val step = (12 / n).toLong()
+                var k = 1L
+                while (true) {
+                    val d = l.exDate.plusMonths(step * k)
+                    if (d > until) break
+                    out += d
+                    k++
+                }
+            }
         }
-        return out
+        return out.map { priorBusinessDay(it) }.filter { it > l.exDate }.distinct()
     }
 
     fun toJson(): JSONObject {
@@ -121,6 +147,20 @@ data class DivInfo(
             return DivInfo(out.distinctBy { it.exDate }.sortedBy { it.exDate }, cur)
         }
     }
+}
+
+/** Saturday or Sunday -> the Friday before. */
+fun priorBusinessDay(d: LocalDate): LocalDate = when (d.dayOfWeek) {
+    java.time.DayOfWeek.SATURDAY -> d.minusDays(1)
+    java.time.DayOfWeek.SUNDAY -> d.minusDays(2)
+    else -> d
+}
+
+/** Saturday or Sunday -> the Monday after. Pay dates land on business days. */
+fun nextBusinessDay(d: LocalDate): LocalDate = when (d.dayOfWeek) {
+    java.time.DayOfWeek.SATURDAY -> d.plusDays(2)
+    java.time.DayOfWeek.SUNDAY -> d.plusDays(1)
+    else -> d
 }
 
 /** An expected (future) or received (past) payment, placed on the calendar. */

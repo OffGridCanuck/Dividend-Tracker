@@ -66,7 +66,7 @@ fun AppViewModel.expectedFor(h: Holding, info: DivInfo?, from: LocalDate, to: Lo
     val lag = payLagDays(h.ticker, i)
     val out = mutableListOf<CalEvent>()
     // The latest known ex-date may still be waiting to pay.
-    val lastPay = last.exDate.plusDays(lag)
+    val lastPay = nextBusinessDay(last.exDate.plusDays(lag))
     val alreadyPaid = dividends.value.any { d ->
         d.tickerId == h.ticker.id && runCatching { LocalDate.parse(d.date) >= last.exDate }.getOrDefault(false)
     }
@@ -75,7 +75,7 @@ fun AppViewModel.expectedFor(h: Holding, info: DivInfo?, from: LocalDate, to: Lo
     }
     for (ex in i.projectedExDates(to.plusDays(lag))) {
         if (ex >= from && ex <= to) out += CalEvent(h.ticker, ex, CalEvent.Kind.EX, toCad(h.units * i.rate, cur), i.rate, h.units, true)
-        val pay = ex.plusDays(lag)
+        val pay = nextBusinessDay(ex.plusDays(lag))
         if (pay >= from && pay <= to) out += CalEvent(h.ticker, pay, CalEvent.Kind.PAY, toCad(h.units * i.rate, cur), i.rate, h.units, true)
     }
     return out.sortedBy { it.date }
