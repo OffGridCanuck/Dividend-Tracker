@@ -31,6 +31,7 @@ import java.util.Locale
 
 fun freqLabel(perYear: Int?): String = when (perYear) {
     52 -> "Weekly"
+    26 -> "Every 2 weeks"
     24 -> "Semi-monthly"
     12 -> "Monthly"
     4 -> "Quarterly"
